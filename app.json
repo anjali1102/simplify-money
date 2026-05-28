@@ -3,6 +3,7 @@
     "name": "jewels-price-track",
     "slug": "jewels-price-track",
     "version": "1.0.0",
+    "jsEngine": "jsc",
     "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",

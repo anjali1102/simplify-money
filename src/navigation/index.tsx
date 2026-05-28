@@ -1,103 +1,30 @@
-import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { HeaderButton, Text } from '@react-navigation/elements';
-import {
-  createStaticNavigation,
-  StaticParamList,
-} from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { Image } from 'react-native';
-import bell from '../assets/bell.png';
-import newspaper from '../assets/newspaper.png';
-import { Home } from './screens/Home';
-import { Profile } from './screens/Profile';
-import { Settings } from './screens/Settings';
-import { Updates } from './screens/Updates';
-import { NotFound } from './screens/NotFound';
+import { RootStackParamList } from '../types';
+import Home from './screens/Home';
+import Details from './screens/Details';
 
-const HomeTabs = createBottomTabNavigator({
+export const RootStack = createNativeStackNavigator<RootStackParamList>({
   screens: {
     Home: {
       screen: Home,
       options: {
-        title: 'Feed',
-        tabBarIcon: ({ color, size }) => (
-          <Image
-            source={newspaper}
-            tintColor={color}
-            style={{
-              width: size,
-              height: size,
-            }}
-          />
-        ),
+        title: 'Live Metal Prices',
       },
     },
-    Updates: {
-      screen: Updates,
+    Details: {
+      screen: Details,
       options: {
-        tabBarIcon: ({ color, size }) => (
-          <Image
-            source={bell}
-            tintColor={color}
-            style={{
-              width: size,
-              height: size,
-            }}
-          />
-        ),
+        title: 'Metal Details',
       },
-    },
-  },
-});
-
-const RootStack = createNativeStackNavigator({
-  screens: {
-    HomeTabs: {
-      screen: HomeTabs,
-      options: {
-        title: 'Home',
-        headerShown: false,
-      },
-    },
-    Profile: {
-      screen: Profile,
       linking: {
-        path: ':user(@[a-zA-Z0-9-_]+)',
+        path: 'details',
         parse: {
-          user: (value) => value.replace(/^@/, ''),
+          metal: (val) => JSON.parse(decodeURIComponent(val)),
         },
         stringify: {
-          user: (value) => `@${value}`,
+          metal: (val) => encodeURIComponent(JSON.stringify(val)),
         },
-      },
-    },
-    Settings: {
-      screen: Settings,
-      options: ({ navigation }) => ({
-        presentation: 'modal',
-        headerRight: () => (
-          <HeaderButton onPress={navigation.goBack}>
-            <Text>Close</Text>
-          </HeaderButton>
-        ),
-      }),
-    },
-    NotFound: {
-      screen: NotFound,
-      options: {
-        title: '404',
-      },
-      linking: {
-        path: '*',
       },
     },
   },
 });
-
-export const Navigation = createStaticNavigation(RootStack);
-
-type RootStackType = typeof RootStack;
-
-declare module '@react-navigation/core' {
-  interface RootNavigator extends RootStackType {}
-}
